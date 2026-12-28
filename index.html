@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Submit Kelulusan PPS</title>
 <style>
-  /* Warna utama: ganti nilai di sini jika ingin menyesuaikan dengan identitas visual resmi */
+  /* Warna utama: ganti nilai di sini jika ingin menyesuaikan identitas visual */
   :root {
     --navy: #0b2d55;
     --blue: #1d4f91;
     --blue-soft: #e9f1fb;
-    --gold: #e0a526;
     --bg: #f4f6fa;
     --text: #1f2937;
     --muted: #5b6678;
@@ -37,7 +36,7 @@
   .topbar { background: var(--navy); color: #c9d6e8; font-size: .82rem; }
   .topbar .inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
   .site-header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
-  .site-header .inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .site-header .inner { display: flex; align-items: center; padding-top: 14px; padding-bottom: 14px; }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
   .brand-mark {
     width: 44px; height: 44px; border-radius: 10px; background: var(--blue); color: #fff;
@@ -45,9 +44,6 @@
   }
   .brand-text strong { display: block; font-size: 1.02rem; line-height: 1.2; }
   .brand-text span { font-size: .8rem; color: var(--muted); }
-  .nav { display: flex; align-items: center; gap: 20px; }
-  .nav a { color: var(--navy); text-decoration: none; font-weight: 600; font-size: .92rem; }
-  .nav a:hover { color: var(--blue); text-decoration: underline; }
 
   /* Hero */
   .hero {
@@ -59,14 +55,8 @@
     border-radius: 50%; background: rgba(255, 255, 255, .06);
   }
   .hero .inner { position: relative; z-index: 1; }
-  .eyebrow {
-    display: inline-block; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .25);
-    padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-  }
-  .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 14px 0 10px; line-height: 1.2; }
+  .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 10px; line-height: 1.2; }
   .hero p { margin: 0; max-width: 640px; color: #dbe6f5; }
-  .hero-tags { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .hero-tags span { background: #fff; color: var(--navy); font-weight: 600; font-size: .85rem; padding: 6px 12px; border-radius: 8px; }
 
   /* Layout konten */
   .container { max-width: 1120px; margin: -56px auto 48px; padding: 0 20px; position: relative; z-index: 2; }
@@ -203,7 +193,6 @@
     .footer-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
-    .nav a:not(.nav-cta) { display: none; }
     .hero { padding: 40px 0 76px; }
     .card { padding: 18px; }
     .scheme-grid, .grid-2 { grid-template-columns: 1fr; }
@@ -229,11 +218,6 @@
         <span>Program Studi Psikologi</span>
       </span>
     </a>
-    <nav class="nav">
-      <a href="#ketentuan">Ketentuan</a>
-      <a href="#formulir">Formulir</a>
-      <a class="nav-cta" href="mailto:ffp@paramadina.ac.id">Hubungi Admin</a>
-    </nav>
   </div>
 </header>
 
@@ -242,7 +226,6 @@
     <h1>Submit Berkas Kelulusan</h1>
     <p>Kirim lembar pengesahan dan berkas kelulusan untuk skema Skripsi, Kompre, atau Jurnal. Setiap pengajuan langsung tercatat, dan notifikasi dikirim ke email mahasiswa.</p>
   </div>
-</section>
 </section>
 
 <div class="container">
