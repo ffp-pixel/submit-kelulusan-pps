@@ -21,8 +21,11 @@
   .radio-group label { font-weight: 500; border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; margin: 0; cursor: pointer; }
   .checkbox { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
   .hint { font-size: .85rem; color: #555; margin: 6px 0 0; }
-  .notice { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 8px; padding: 12px; font-size: .92rem; margin-bottom: 16px; }
-  .template { background: #eef4fb; border: 1px solid #bcd0e8; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .notice { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 8px; padding: 12px 16px; font-size: .92rem; margin-bottom: 16px; }
+  .notice ul { margin: 6px 0; padding-left: 20px; }
+  .notice li { margin-bottom: 6px; }
+  .desc { background: #eef4fb; border: 1px solid #bcd0e8; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: .92rem; }
+  .desc p { margin: 0; }
   .msg { border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
   .msg.error { color: var(--danger); background: #fdecee; }
   .progress { height: 10px; background: #e3e8ef; border-radius: 5px; overflow: hidden; margin-top: 12px; }
@@ -41,7 +44,12 @@
 
 <main>
   <div class="notice">
-    Unggah berkas dalam format PDF, dengan total maksimal 100 MB. Berkas yang sudah dikirim <strong>tidak dapat diganti</strong>, jadi periksa kembali sebelum mengirim.
+    <strong>Ketentuan berkas per skema</strong>
+    <ul>
+      <li><strong>Skripsi dan Kompre</strong>: 2 berkas PDF. (1) Cover, lembar pengesahan, lembar orisinilitas, dan abstrak Bahasa Indonesia serta Bahasa Inggris dalam satu berkas. (2) Full skripsi atau kompre.</li>
+      <li><strong>Jurnal</strong>: lembar pengesahan PDF (gunakan template Word yang disediakan di form) dan LOA PDF. Jika sidang dilakukan berdua, setiap mahasiswa tetap mengunggah lembar pengesahannya sendiri, sedangkan LOA cukup satu.</li>
+    </ul>
+    Total maksimal 100 MB. Berkas yang sudah dikirim <strong>tidak dapat diganti</strong>, jadi periksa kembali sebelum mengirim.
   </div>
 
   <div id="message"></div>
@@ -57,7 +65,7 @@
     </div>
 
     <div class="card">
-      <h2>2. Data Mahasiswa 1</h2>
+      <h2>Data Mahasiswa 1</h2>
       <label for="nim">NIM</label>
       <input type="text" id="nim" autocomplete="off">
       <label for="nama">Nama lengkap</label>
@@ -68,7 +76,7 @@
     </div>
 
     <div class="card hidden" id="m2-card">
-      <h2>3. Mahasiswa 2 (Jurnal berdua)</h2>
+      <h2>Mahasiswa 2 (khusus Jurnal berdua)</h2>
       <label class="checkbox"><input type="checkbox" id="berdua"> Sidang Jurnal ini dilakukan berdua</label>
       <div id="m2-fields" class="hidden">
         <label for="m2-nim">NIM Mahasiswa 2</label>
@@ -81,16 +89,22 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2>4. Unggah berkas</h2>
-
-      <div id="template-box" class="template hidden">
-        <p class="hint" style="margin-top:0">Untuk Skema Jurnal, unduh template lembar pengesahan, isi, lalu unggah dalam bentuk PDF.</p>
-        <p style="margin:6px 0 0"><a href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">Unduh template lembar pengesahan (Word)</a></p>
+    <div class="card hidden" id="files-card">
+      <h2>Unggah berkas</h2>
+      <div class="desc"><p id="desc"></p></div>
+      <div id="template-box" class="desc hidden">
+        <p>Template lembar pengesahan (Word):
+          <a href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">unduh di sini</a>
+        </p>
       </div>
 
-      <label for="lembar">Lembar pengesahan Mahasiswa 1 (PDF)</label>
+      <label for="lembar" id="lembar-label">Berkas 1 (PDF)</label>
       <input type="file" id="lembar" accept="application/pdf,.pdf">
+
+      <div id="full-box" class="hidden">
+        <label for="full">Berkas 2: full skripsi atau kompre (PDF)</label>
+        <input type="file" id="full" accept="application/pdf,.pdf">
+      </div>
 
       <div id="lembar-m2-box" class="hidden">
         <label for="lembar-m2">Lembar pengesahan Mahasiswa 2 (PDF)</label>
@@ -100,7 +114,7 @@
       <div id="loa-box" class="hidden">
         <label for="loa">LOA (PDF)</label>
         <input type="file" id="loa" accept="application/pdf,.pdf">
-        <p class="hint">Cukup unggah satu LOA, meskipun sidang dilakukan berdua.</p>
+        <p class="hint">Cukup satu LOA, meskipun sidang dilakukan berdua.</p>
       </div>
 
       <p class="hint" id="size-info"></p>
@@ -121,36 +135,61 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbx1JZ6vl4IIGaz7LPBctjpFqty9dpl5hsazpVArVssA0eGYCnuQSBPUN4hiU9mHVtpnQA/exec';
 const MAX_TOTAL = 100 * 1024 * 1024;
+const CHUNK_SIZE = 4 * 1024 * 1024;
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
 const submitBtn = $('submit-btn');
+
+const DESKRIPSI = {
+  Skripsi: 'Unggah 2 berkas PDF: (1) cover, lembar pengesahan, lembar orisinilitas, dan abstrak Bahasa Indonesia serta Bahasa Inggris dalam satu berkas; (2) full skripsi.',
+  Kompre: 'Unggah 2 berkas PDF: (1) cover, lembar pengesahan, lembar orisinilitas, dan abstrak Bahasa Indonesia serta Bahasa Inggris dalam satu berkas; (2) full kompre.',
+  Jurnal: 'Unduh template lembar pengesahan, isi, lalu unggah sebagai PDF. Unggah juga LOA (PDF). Jika sidang dilakukan berdua, setiap mahasiswa mengunggah lembar pengesahannya sendiri, sedangkan LOA cukup satu.',
+};
 
 function currentSkema() {
   const r = document.querySelector('input[name="skema"]:checked');
   return r ? r.value : '';
 }
 
-function isEmail(s) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-}
+function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+function isNim(s) { return /^[0-9A-Za-z.\-]{4,20}$/.test(s); }
 
 function refreshForm() {
-  const jurnal = currentSkema() === 'Jurnal';
+  const skema = currentSkema();
+  const jurnal = skema === 'Jurnal';
+  const pra = skema === 'Skripsi' || skema === 'Kompre';
   if (!jurnal) $('berdua').checked = false;
   const dua = jurnal && $('berdua').checked;
 
   $('m2-card').classList.toggle('hidden', !jurnal);
   $('m2-fields').classList.toggle('hidden', !dua);
+  $('files-card').classList.toggle('hidden', !skema);
+  $('template-box').classList.toggle('hidden', !jurnal);
+  $('full-box').classList.toggle('hidden', !pra);
   $('lembar-m2-box').classList.toggle('hidden', !dua);
   $('loa-box').classList.toggle('hidden', !jurnal);
-  $('template-box').classList.toggle('hidden', !jurnal);
+
+  $('lembar-label').textContent = jurnal
+    ? 'Lembar pengesahan Mahasiswa 1 (PDF)'
+    : 'Berkas 1: cover, lembar pengesahan, lembar orisinilitas, dan abstrak (PDF)';
+  $('desc').textContent = DESKRIPSI[skema] || '';
+
+  if (!jurnal) $('loa').value = '';
+  if (!dua) $('lembar-m2').value = '';
+  if (!pra) $('full').value = '';
   updateSize();
 }
 
 function collect() {
   const skema = currentSkema();
-  const dua = skema === 'Jurnal' && $('berdua').checked;
+  const jurnal = skema === 'Jurnal';
+  const dua = jurnal && $('berdua').checked;
+  const files = {};
+  if (skema) files.lembar = $('lembar').files[0] || null;
+  if (skema === 'Skripsi' || skema === 'Kompre') files.full = $('full').files[0] || null;
+  if (dua) files.lembarPasangan = $('lembar-m2').files[0] || null;
+  if (jurnal) files.loa = $('loa').files[0] || null;
   return {
     skema: skema,
     nim: $('nim').value.trim(),
@@ -161,40 +200,41 @@ function collect() {
       nama: $('m2-nama').value.trim(),
       email: $('m2-email').value.trim(),
     } : null,
-    files: {
-      lembar: $('lembar').files[0] || null,
-      lembarPasangan: dua ? ($('lembar-m2').files[0] || null) : null,
-      loa: skema === 'Jurnal' ? ($('loa').files[0] || null) : null,
-    },
+    files: files,
   };
 }
 
-function requiredFiles(d) {
-  const list = [['lembar', 'Lembar pengesahan Mahasiswa 1']];
-  if (d.pasangan) list.push(['lembarPasangan', 'Lembar pengesahan Mahasiswa 2']);
-  if (d.skema === 'Jurnal') list.push(['loa', 'LOA']);
-  return list;
+function requiredKeys(d) {
+  if (d.skema === 'Jurnal') return d.pasangan ? ['lembar', 'lembarPasangan', 'loa'] : ['lembar', 'loa'];
+  return ['lembar', 'full'];
+}
+
+function namaBerkas(key, d) {
+  if (key === 'lembar') return d.skema === 'Jurnal' ? 'Lembar pengesahan Mahasiswa 1' : 'Berkas 1';
+  if (key === 'lembarPasangan') return 'Lembar pengesahan Mahasiswa 2';
+  if (key === 'loa') return 'LOA';
+  return 'Berkas 2 (full skripsi/kompre)';
 }
 
 function totalSize(d) {
-  return Object.values(d.files).filter(Boolean).reduce((s, f) => s + f.size, 0);
+  return Object.values(d.files).reduce((s, f) => (f ? s + f.size : s), 0);
 }
 
 function validate(d) {
   if (!d.skema) return 'Pilih skema sidang terlebih dahulu.';
-  if (!/^[0-9A-Za-z.\-]{4,20}$/.test(d.nim)) return 'NIM Mahasiswa 1 tidak valid (4–20 karakter huruf atau angka).';
+  if (!isNim(d.nim)) return 'NIM Mahasiswa 1 tidak valid (4–20 karakter huruf atau angka).';
   if (!d.nama) return 'Nama lengkap Mahasiswa 1 wajib diisi.';
   if (!isEmail(d.email)) return 'Email Mahasiswa 1 tidak valid.';
   if (d.pasangan) {
-    if (!d.pasangan.nim || !d.pasangan.nama || !isEmail(d.pasangan.email)) {
+    if (!isNim(d.pasangan.nim) || !d.pasangan.nama || !isEmail(d.pasangan.email)) {
       return 'Lengkapi NIM, nama, dan email Mahasiswa 2.';
     }
     if (d.pasangan.nim === d.nim) return 'NIM Mahasiswa 2 tidak boleh sama dengan NIM Mahasiswa 1.';
   }
-  for (const [key, label] of requiredFiles(d)) {
+  for (const key of requiredKeys(d)) {
     const f = d.files[key];
-    if (!f) return label + ' belum dipilih.';
-    if (!/\.pdf$/i.test(f.name)) return label + ' harus berformat PDF.';
+    if (!f) return namaBerkas(key, d) + ' belum dipilih.';
+    if (!/\.pdf$/i.test(f.name)) return namaBerkas(key, d) + ' harus berformat PDF.';
   }
   if (totalSize(d) > MAX_TOTAL) return 'Total ukuran berkas melebihi 100 MB.';
   return null;
@@ -212,11 +252,16 @@ function showMessage(text) {
 }
 
 async function postJson(payload) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload),
-  });
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    throw new Error('Koneksi ke server gagal. Periksa jaringan lalu coba lagi.');
+  }
   try {
     return await res.json();
   } catch (err) {
@@ -224,32 +269,49 @@ async function postJson(payload) {
   }
 }
 
-function uploadFile(url, file, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', url);
-    xhr.setRequestHeader('Content-Type', 'application/pdf');
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded / e.total);
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText));
-        } catch (err) {
-          reject(new Error('Respons unggahan tidak dikenali.'));
-        }
-      } else {
-        reject(new Error('Unggahan gagal (kode ' + xhr.status + '). Coba lagi.'));
-      }
-    };
-    xhr.onerror = () => reject(new Error('Koneksi gagal saat mengunggah berkas. Periksa jaringan lalu coba lagi.'));
-    xhr.send(file);
-  });
+function bytesToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  }
+  return btoa(bin);
 }
 
-function meta(f) {
-  return { name: f.name, size: f.size };
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Mengunggah satu berkas per potongan lewat Apps Script, sampai Drive mengembalikan ID file
+async function uploadViaServer(submissionId, key, file, onProgress) {
+  let offset = 0;
+  let gagal = 0;
+  while (offset < file.size) {
+    const end = Math.min(offset + CHUNK_SIZE, file.size);
+    const data = bytesToBase64(await file.slice(offset, end).arrayBuffer());
+
+    let res;
+    try {
+      res = await postJson({ action: 'chunk', submissionId: submissionId, key: key, offset: offset, total: file.size, data: data });
+      if (!res.ok) throw new Error(res.error);
+    } catch (err) {
+      gagal++;
+      if (gagal >= 3) throw new Error('Gagal mengunggah berkas: ' + err.message);
+      await sleep(2000);
+      continue;
+    }
+
+    if (res.status === 'done') {
+      onProgress(file.size);
+      return;
+    }
+    gagal = res.next > offset ? 0 : gagal + 1;
+    if (gagal >= 3) throw new Error('Unggahan berkas tidak mengalami kemajuan. Coba lagi.');
+    offset = res.next;
+    onProgress(offset);
+  }
+  throw new Error('Unggahan berkas tidak selesai.');
 }
 
 function showSuccess(d) {
@@ -274,6 +336,10 @@ form.addEventListener('submit', async (ev) => {
   $('progress-bar').style.width = '0%';
 
   try {
+    const keys = requiredKeys(d);
+    const filesMeta = {};
+    keys.forEach((k) => { filesMeta[k] = { name: d.files[k].name, size: d.files[k].size }; });
+
     const init = await postJson({
       action: 'init',
       skema: d.skema,
@@ -281,25 +347,21 @@ form.addEventListener('submit', async (ev) => {
       nama: d.nama,
       email: d.email,
       pasangan: d.pasangan,
-      lembar: meta(d.files.lembar),
-      lembarPasangan: d.files.lembarPasangan ? meta(d.files.lembarPasangan) : null,
-      loa: d.files.loa ? meta(d.files.loa) : null,
+      files: filesMeta,
     });
     if (!init.ok) throw new Error(init.error);
 
     const total = totalSize(d);
     let sudah = 0;
-    const fileIds = {};
-    for (const key of Object.keys(init.sessions)) {
+    for (const key of keys) {
       const file = d.files[key];
-      const hasil = await uploadFile(init.sessions[key], file, (p) => {
-        $('progress-bar').style.width = Math.round(((sudah + p * file.size) / total) * 100) + '%';
+      await uploadViaServer(init.submissionId, key, file, (terkirim) => {
+        $('progress-bar').style.width = Math.round(((sudah + terkirim) / total) * 100) + '%';
       });
-      fileIds[key] = hasil.id;
       sudah += file.size;
     }
 
-    const fin = await postJson({ action: 'finish', submissionId: init.submissionId, fileIds: fileIds });
+    const fin = await postJson({ action: 'finish', submissionId: init.submissionId });
     if (!fin.ok) throw new Error(fin.error);
 
     showSuccess(d);
@@ -313,7 +375,7 @@ form.addEventListener('submit', async (ev) => {
 
 document.querySelectorAll('input[name="skema"]').forEach((el) => el.addEventListener('change', refreshForm));
 $('berdua').addEventListener('change', refreshForm);
-['lembar', 'lembar-m2', 'loa'].forEach((id) => $(id).addEventListener('change', updateSize));
+['lembar', 'full', 'lembar-m2', 'loa'].forEach((id) => $(id).addEventListener('change', updateSize));
 refreshForm();
 </script>
 </body>
