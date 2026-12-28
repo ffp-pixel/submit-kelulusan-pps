@@ -5,132 +5,442 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Submit Kelulusan PPS</title>
 <style>
-  :root { --primary: #1f4e79; --bg: #f4f6f9; --border: #cfd7e3; --danger: #b00020; }
+  /* Warna utama: ganti nilai di sini jika ingin menyesuaikan dengan identitas visual resmi */
+  :root {
+    --navy: #0b2d55;
+    --blue: #1d4f91;
+    --blue-soft: #e9f1fb;
+    --gold: #e0a526;
+    --bg: #f4f6fa;
+    --text: #1f2937;
+    --muted: #5b6678;
+    --line: #dde4ee;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --success: #067647;
+    --success-bg: #ecfdf3;
+    --radius: 14px;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #222; line-height: 1.5; }
-  header { background: var(--primary); color: #fff; padding: 20px; }
-  header h1 { margin: 0; font-size: 1.4rem; }
-  header p { margin: 4px 0 0; font-size: .95rem; opacity: .9; }
-  main { max-width: 680px; margin: 24px auto; padding: 0 16px 48px; }
-  .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-  .card h2 { font-size: 1.05rem; margin: 0 0 12px; color: var(--primary); }
-  label { display: block; font-weight: 600; margin: 12px 0 4px; }
-  input[type=text], input[type=email] { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
-  input[type=file] { width: 100%; padding: 6px 0; }
-  .radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
-  .radio-group label { font-weight: 500; border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; margin: 0; cursor: pointer; }
-  .checkbox { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
-  .hint { font-size: .85rem; color: #555; margin: 6px 0 0; }
-  .notice { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 8px; padding: 12px 16px; font-size: .92rem; margin-bottom: 16px; }
-  .notice ul { margin: 6px 0; padding-left: 20px; }
-  .notice li { margin-bottom: 6px; }
-  .desc { background: #eef4fb; border: 1px solid #bcd0e8; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: .92rem; }
-  .desc p { margin: 0; }
-  .msg { border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
-  .msg.error { color: var(--danger); background: #fdecee; }
-  .progress { height: 10px; background: #e3e8ef; border-radius: 5px; overflow: hidden; margin-top: 12px; }
-  .progress > div { height: 100%; width: 0; background: var(--primary); transition: width .2s; }
-  button { width: 100%; background: var(--primary); color: #fff; border: 0; border-radius: 6px; padding: 12px; font-size: 1rem; cursor: pointer; }
-  button:disabled { background: #8a9bb0; cursor: not-allowed; }
-  a { color: var(--primary); font-weight: 600; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  a { color: var(--blue); }
+  .inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Topbar dan header */
+  .topbar { background: var(--navy); color: #c9d6e8; font-size: .82rem; }
+  .topbar .inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+  .site-header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .site-header .inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 10px; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-weight: 800; letter-spacing: .5px; flex-shrink: 0;
+  }
+  .brand-text strong { display: block; font-size: 1.02rem; line-height: 1.2; }
+  .brand-text span { font-size: .8rem; color: var(--muted); }
+  .nav { display: flex; align-items: center; gap: 20px; }
+  .nav a { color: var(--navy); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .nav a:hover { color: var(--blue); text-decoration: underline; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: #fff; padding: 56px 0 84px; position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -90px; top: -110px; width: 340px; height: 340px;
+    border-radius: 50%; background: rgba(255, 255, 255, .06);
+  }
+  .hero .inner { position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-block; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .25);
+    padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 14px 0 10px; line-height: 1.2; }
+  .hero p { margin: 0; max-width: 640px; color: #dbe6f5; }
+  .hero-tags { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-tags span { background: #fff; color: var(--navy); font-weight: 600; font-size: .85rem; padding: 6px 12px; border-radius: 8px; }
+
+  /* Layout konten */
+  .container { max-width: 1120px; margin: -56px auto 48px; padding: 0 20px; position: relative; z-index: 2; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+  .aside { position: sticky; top: 92px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .card-head h2 { margin: 0; font-size: 1.1rem; color: var(--navy); }
+  .step {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: .9rem; flex-shrink: 0;
+  }
   .hidden { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* Pilihan skema */
+  .scheme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .scheme-opt {
+    position: relative; display: block; border: 2px solid var(--line); border-radius: 12px; padding: 16px;
+    cursor: pointer; transition: border-color .15s, background .15s; font-weight: 400; margin: 0;
+  }
+  .scheme-opt strong { display: block; color: var(--navy); font-size: 1.02rem; margin-bottom: 4px; }
+  .scheme-opt small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+  .scheme-opt:hover { border-color: #aebdd3; }
+  .scheme-opt.active { border-color: var(--blue); background: var(--blue-soft); }
+  .scheme-opt:focus-within { outline: 3px solid rgba(29, 79, 145, .25); }
+
+  /* Field */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; font-size: .92rem; color: var(--navy); margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 11px 12px; border: 1px solid #c9d3e0; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff;
+  }
+  .field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 79, 145, .15); }
+  .hint { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+  .check {
+    display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; background: #f8fafc;
+    border: 1px solid var(--line); border-radius: 10px; font-weight: 500; cursor: pointer; margin-bottom: 14px;
+  }
+  .check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--blue); flex-shrink: 0; }
+
+  /* Unggah berkas */
+  .note {
+    background: var(--blue-soft); border: 1px solid #c7d9f0; border-radius: 10px; padding: 12px 14px;
+    font-size: .92rem; margin-bottom: 14px; color: var(--navy);
+  }
+  .note p { margin: 0; }
+  .template-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #c7d9f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .template-row span { font-weight: 600; color: var(--navy); font-size: .92rem; }
+  .btn-ghost {
+    display: inline-block; border: 1.5px solid var(--blue); color: var(--blue); text-decoration: none;
+    font-weight: 600; font-size: .88rem; padding: 7px 14px; border-radius: 8px; background: #fff;
+  }
+  .btn-ghost:hover { background: var(--blue-soft); }
+  .file-box {
+    position: relative; display: flex; align-items: center; gap: 14px; border: 1.5px dashed #b6c4d6; border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; background: #fbfcfe; margin-bottom: 14px; transition: border-color .15s, background .15s;
+  }
+  .file-box:hover { border-color: var(--blue); background: var(--blue-soft); }
+  .file-box:focus-within { outline: 3px solid rgba(29, 79, 145, .25); }
+  .file-box.has-file { border-style: solid; border-color: #7aa6d9; background: #f3f8fe; }
+  .file-icon {
+    width: 42px; height: 42px; border-radius: 9px; background: var(--blue-soft); color: var(--blue);
+    display: grid; place-items: center; font-weight: 800; font-size: .72rem; flex-shrink: 0;
+  }
+  .file-txt { flex: 1; min-width: 0; }
+  .file-title { display: block; font-weight: 600; color: var(--navy); font-size: .95rem; }
+  .file-name { display: block; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-pick {
+    background: var(--blue); color: #fff; font-size: .85rem; font-weight: 600; padding: 8px 14px;
+    border-radius: 8px; white-space: nowrap; flex-shrink: 0;
+  }
+  .size { margin-top: 6px; }
+  .track { height: 8px; background: #e4eaf3; border-radius: 999px; overflow: hidden; }
+  .track > div { height: 100%; width: 0; background: var(--blue); border-radius: 999px; transition: width .2s; }
+  .track > div.over { background: var(--danger); }
+
+  /* Tombol dan progres */
+  .btn-primary {
+    width: 100%; background: var(--blue); color: #fff; border: 0; border-radius: 10px; padding: 14px;
+    font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px rgba(29, 79, 145, .25);
+  }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-primary:disabled { background: #8a9bb0; box-shadow: none; cursor: not-allowed; }
+  .progress { margin-top: 14px; }
+  .alert { border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: .95rem; }
+  .alert.error { color: var(--danger); background: var(--danger-bg); border: 1px solid #fecdca; }
+
+  /* Sidebar ketentuan */
+  .aside h3 { margin: 0 0 14px; font-size: 1.05rem; color: var(--navy); }
+  .rule { margin-bottom: 16px; }
+  .rule-tag {
+    display: inline-block; background: var(--blue-soft); color: var(--blue); font-weight: 700; font-size: .8rem;
+    padding: 4px 10px; border-radius: 6px; margin-bottom: 8px;
+  }
+  .rule ol { margin: 0; padding-left: 20px; font-size: .9rem; color: var(--text); }
+  .rule li { margin-bottom: 6px; }
+  .warn { background: #fffaeb; border-color: #fedf89; }
+  .warn strong { color: #93370d; display: block; margin-bottom: 4px; }
+  .warn p { margin: 0; font-size: .9rem; }
+
+  /* Sukses */
+  .success { text-align: center; padding: 36px 24px; }
+  .success .check-mark {
+    width: 64px; height: 64px; border-radius: 50%; background: var(--success-bg); color: var(--success);
+    display: grid; place-items: center; font-size: 2rem; margin: 0 auto 14px; font-weight: 700;
+  }
+  .success h2 { color: var(--navy); margin: 0 0 8px; }
+
+  /* Footer */
+  .site-footer { background: var(--navy); color: #c9d6e8; padding: 36px 0 0; font-size: .92rem; }
+  .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .site-footer strong { color: #fff; display: block; margin-bottom: 6px; }
+  .site-footer p { margin: 0; }
+  .site-footer a { color: #fff; }
+  .copy {
+    margin-top: 28px; padding: 16px 20px; border-top: 1px solid rgba(255, 255, 255, .12);
+    text-align: center; font-size: .82rem; color: #9fb3cf;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .aside { position: static; order: -1; }
+    .footer-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .nav a:not(.nav-cta) { display: none; }
+    .hero { padding: 40px 0 76px; }
+    .card { padding: 18px; }
+    .scheme-grid, .grid-2 { grid-template-columns: 1fr; }
+    .file-pick { display: none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Submit Kelulusan PPS</h1>
-  <p>Program Studi Psikologi (PPS) · Fakultas Falsafah dan Peradaban · Universitas Paramadina</p>
+
+<div class="topbar">
+  <div class="inner">
+    <span>Universitas Paramadina · Fakultas Falsafah dan Peradaban</span>
+    <span>ffp@paramadina.ac.id</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">FFP</span>
+      <span class="brand-text">
+        <strong>Submit Kelulusan PPS</strong>
+        <span>Program Studi Psikologi</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#ketentuan">Ketentuan</a>
+      <a href="#formulir">Formulir</a>
+      <a class="nav-cta" href="mailto:ffp@paramadina.ac.id">Hubungi Admin</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <div class="notice">
-    <strong>Ketentuan berkas per skema</strong>
-    <ul>
-      <li><strong>Skripsi dan Kompre</strong>: 2 berkas PDF. (1) Cover, lembar pengesahan, lembar orisinilitas, dan abstrak Bahasa Indonesia serta Bahasa Inggris dalam satu berkas. (2) Full skripsi atau kompre.</li>
-      <li><strong>Jurnal</strong>: lembar pengesahan PDF (gunakan template Word yang disediakan di form) dan LOA PDF. Jika sidang dilakukan berdua, setiap mahasiswa tetap mengunggah lembar pengesahannya sendiri, sedangkan LOA cukup satu.</li>
-    </ul>
-    Total maksimal 100 MB. Berkas yang sudah dikirim <strong>tidak dapat diganti</strong>, jadi periksa kembali sebelum mengirim.
+<section class="hero">
+  <div class="inner">
+    <span class="eyebrow">Sidang Akhir · PPS</span>
+    <h1>Submit Berkas Kelulusan</h1>
+    <p>Kirim lembar pengesahan dan berkas kelulusan untuk skema Skripsi, Kompre, atau Jurnal. Setiap pengajuan langsung tercatat, dan notifikasi dikirim ke email mahasiswa.</p>
+    <div class="hero-tags">
+      <span>Skripsi</span>
+      <span>Kompre</span>
+      <span>Jurnal</span>
+      <span>Maks. 100 MB</span>
+    </div>
   </div>
+</section>
 
-  <div id="message"></div>
+<div class="container">
+  <div class="layout">
 
-  <form id="form" novalidate>
-    <div class="card">
-      <h2>1. Pilih skema sidang</h2>
-      <div class="radio-group">
-        <label><input type="radio" name="skema" value="Skripsi"> Skripsi</label>
-        <label><input type="radio" name="skema" value="Kompre"> Kompre</label>
-        <label><input type="radio" name="skema" value="Jurnal"> Jurnal</label>
+    <div id="formulir">
+      <div id="message"></div>
+
+      <div id="success" class="card success hidden">
+        <div class="check-mark">✓</div>
+        <h2>Berkas berhasil dikirim</h2>
+        <p>Berkas sudah diterima dan akan ditindaklanjuti oleh admin.</p>
+        <p>Notifikasi dikirim ke: <strong id="success-email"></strong></p>
+        <p class="hint">Berkas yang sudah dikirim tidak dapat diganti.</p>
       </div>
+
+      <form id="form" novalidate>
+
+        <div class="card">
+          <div class="card-head"><span class="step">1</span><h2>Pilih skema sidang</h2></div>
+          <div class="scheme-grid">
+            <label class="scheme-opt">
+              <input type="radio" name="skema" value="Skripsi" class="sr-only">
+              <strong>Skripsi</strong>
+              <small>2 berkas PDF: cover dan abstrak, serta full skripsi</small>
+            </label>
+            <label class="scheme-opt">
+              <input type="radio" name="skema" value="Kompre" class="sr-only">
+              <strong>Kompre</strong>
+              <small>2 berkas PDF: cover dan abstrak, serta full kompre</small>
+            </label>
+            <label class="scheme-opt">
+              <input type="radio" name="skema" value="Jurnal" class="sr-only">
+              <strong>Jurnal</strong>
+              <small>Lembar pengesahan dan LOA, bisa dilakukan berdua</small>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="step">2</span><h2>Data Mahasiswa 1</h2></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="nim">NIM</label>
+              <input type="text" id="nim" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="nama">Nama lengkap</label>
+              <input type="text" id="nama" autocomplete="name">
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email aktif</label>
+            <input type="email" id="email" autocomplete="email">
+            <p class="hint">Notifikasi dikirim ke email ini.</p>
+          </div>
+        </div>
+
+        <div class="card hidden" id="m2-card">
+          <div class="card-head"><span class="step">3</span><h2>Mahasiswa 2 (khusus Jurnal berdua)</h2></div>
+          <label class="check">
+            <input type="checkbox" id="berdua">
+            <span>Sidang Jurnal ini dilakukan berdua</span>
+          </label>
+          <div id="m2-fields" class="hidden">
+            <div class="grid-2">
+              <div class="field">
+                <label for="m2-nim">NIM Mahasiswa 2</label>
+                <input type="text" id="m2-nim" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="m2-nama">Nama lengkap Mahasiswa 2</label>
+                <input type="text" id="m2-nama">
+              </div>
+            </div>
+            <div class="field">
+              <label for="m2-email">Email aktif Mahasiswa 2</label>
+              <input type="email" id="m2-email">
+              <p class="hint">Cukup satu orang yang mengisi form ini. Kedua mahasiswa akan menerima notifikasi.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="files-card">
+          <div class="card-head"><span class="step">4</span><h2>Unggah berkas</h2></div>
+
+          <div class="note"><p id="desc"></p></div>
+
+          <div class="template-row hidden" id="template-box">
+            <span>Template lembar pengesahan (Word)</span>
+            <a class="btn-ghost" href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">Unduh template</a>
+          </div>
+
+          <label class="file-box" id="box-lembar" for="lembar">
+            <span class="file-icon">PDF</span>
+            <span class="file-txt">
+              <span class="file-title" id="lembar-label">Berkas 1</span>
+              <span class="file-name" id="lembar-name">Belum ada berkas dipilih</span>
+            </span>
+            <span class="file-pick">Pilih file</span>
+            <input type="file" id="lembar" class="sr-only" accept="application/pdf,.pdf">
+          </label>
+
+          <label class="file-box hidden" id="box-full" for="full">
+            <span class="file-icon">PDF</span>
+            <span class="file-txt">
+              <span class="file-title">Berkas 2: full skripsi atau kompre</span>
+              <span class="file-name" id="full-name">Belum ada berkas dipilih</span>
+            </span>
+            <span class="file-pick">Pilih file</span>
+            <input type="file" id="full" class="sr-only" accept="application/pdf,.pdf">
+          </label>
+
+          <label class="file-box hidden" id="box-lembar-m2" for="lembar-m2">
+            <span class="file-icon">PDF</span>
+            <span class="file-txt">
+              <span class="file-title">Lembar pengesahan Mahasiswa 2</span>
+              <span class="file-name" id="lembar-m2-name">Belum ada berkas dipilih</span>
+            </span>
+            <span class="file-pick">Pilih file</span>
+            <input type="file" id="lembar-m2" class="sr-only" accept="application/pdf,.pdf">
+          </label>
+
+          <label class="file-box hidden" id="box-loa" for="loa">
+            <span class="file-icon">PDF</span>
+            <span class="file-txt">
+              <span class="file-title">LOA</span>
+              <span class="file-name" id="loa-name">Belum ada berkas dipilih</span>
+            </span>
+            <span class="file-pick">Pilih file</span>
+            <input type="file" id="loa" class="sr-only" accept="application/pdf,.pdf">
+          </label>
+          <p class="hint" style="margin-top:-4px">LOA cukup satu, meskipun sidang dilakukan berdua.</p>
+
+          <div class="size">
+            <div class="track"><div id="size-fill"></div></div>
+            <p class="hint" id="size-info"></p>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn-primary">Kirim berkas</button>
+        <div class="progress hidden" id="progress-wrap"><div class="track"><div id="progress-bar"></div></div></div>
+      </form>
     </div>
 
-    <div class="card">
-      <h2>Data Mahasiswa 1</h2>
-      <label for="nim">NIM</label>
-      <input type="text" id="nim" autocomplete="off">
-      <label for="nama">Nama lengkap</label>
-      <input type="text" id="nama" autocomplete="name">
-      <label for="email">Email aktif</label>
-      <input type="email" id="email" autocomplete="email">
-      <p class="hint">Notifikasi akan dikirim ke email ini.</p>
-    </div>
-
-    <div class="card hidden" id="m2-card">
-      <h2>Mahasiswa 2 (khusus Jurnal berdua)</h2>
-      <label class="checkbox"><input type="checkbox" id="berdua"> Sidang Jurnal ini dilakukan berdua</label>
-      <div id="m2-fields" class="hidden">
-        <label for="m2-nim">NIM Mahasiswa 2</label>
-        <input type="text" id="m2-nim" autocomplete="off">
-        <label for="m2-nama">Nama lengkap Mahasiswa 2</label>
-        <input type="text" id="m2-nama">
-        <label for="m2-email">Email aktif Mahasiswa 2</label>
-        <input type="email" id="m2-email">
-        <p class="hint">Cukup satu orang yang mengisi form ini. Kedua mahasiswa akan menerima notifikasi.</p>
+    <aside class="aside" id="ketentuan">
+      <div class="card">
+        <h3>Ketentuan berkas</h3>
+        <div class="rule">
+          <span class="rule-tag">Skripsi dan Kompre</span>
+          <ol>
+            <li>Cover, lembar pengesahan, lembar orisinilitas, dan abstrak Bahasa Indonesia serta Bahasa Inggris dalam satu PDF.</li>
+            <li>Full skripsi atau kompre dalam PDF.</li>
+          </ol>
+        </div>
+        <div class="rule">
+          <span class="rule-tag">Jurnal</span>
+          <ol>
+            <li>Lembar pengesahan PDF, menggunakan template Word yang tersedia di form.</li>
+            <li>LOA PDF, cukup satu meskipun sidang dilakukan berdua.</li>
+            <li>Jika berdua, setiap mahasiswa tetap mengunggah lembar pengesahannya sendiri.</li>
+          </ol>
+        </div>
       </div>
-    </div>
-
-    <div class="card hidden" id="files-card">
-      <h2>Unggah berkas</h2>
-      <div class="desc"><p id="desc"></p></div>
-      <div id="template-box" class="desc hidden">
-        <p>Template lembar pengesahan (Word):
-          <a href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">unduh di sini</a>
-        </p>
+      <div class="card warn">
+        <strong>Perhatian</strong>
+        <p>Total maksimal 100 MB. Berkas yang sudah dikirim tidak dapat diganti, jadi periksa kembali sebelum mengirim.</p>
       </div>
+    </aside>
 
-      <label for="lembar" id="lembar-label">Berkas 1 (PDF)</label>
-      <input type="file" id="lembar" accept="application/pdf,.pdf">
-
-      <div id="full-box" class="hidden">
-        <label for="full">Berkas 2: full skripsi atau kompre (PDF)</label>
-        <input type="file" id="full" accept="application/pdf,.pdf">
-      </div>
-
-      <div id="lembar-m2-box" class="hidden">
-        <label for="lembar-m2">Lembar pengesahan Mahasiswa 2 (PDF)</label>
-        <input type="file" id="lembar-m2" accept="application/pdf,.pdf">
-      </div>
-
-      <div id="loa-box" class="hidden">
-        <label for="loa">LOA (PDF)</label>
-        <input type="file" id="loa" accept="application/pdf,.pdf">
-        <p class="hint">Cukup satu LOA, meskipun sidang dilakukan berdua.</p>
-      </div>
-
-      <p class="hint" id="size-info"></p>
-    </div>
-
-    <button type="submit" id="submit-btn">Kirim</button>
-    <div class="progress hidden" id="progress-wrap"><div id="progress-bar"></div></div>
-  </form>
-
-  <div id="success" class="card hidden">
-    <h2>Berkas berhasil dikirim</h2>
-    <p>Berkas sudah diterima dan akan ditindaklanjuti oleh admin.</p>
-    <p>Notifikasi dikirim ke: <strong id="success-email"></strong></p>
-    <p class="hint">Berkas yang sudah dikirim tidak dapat diganti.</p>
   </div>
-</main>
+</div>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="footer-grid">
+      <div>
+        <strong>Fakultas Falsafah dan Peradaban</strong>
+        <p>Jl. Raya Mabes Hankam Kav. 9, RT.9/RW.3, Setu, Kec. Cipayung, Jakarta Timur 13880</p>
+      </div>
+      <div>
+        <strong>Kontak admin</strong>
+        <p><a href="mailto:ffp@paramadina.ac.id">ffp@paramadina.ac.id</a></p>
+      </div>
+      <div>
+        <strong>Universitas Paramadina</strong>
+        <p>Program Studi Psikologi (PPS)</p>
+      </div>
+    </div>
+    <div class="copy">© <span id="year"></span> Fakultas Falsafah dan Peradaban, Universitas Paramadina</div>
+  </div>
+</footer>
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbx1JZ6vl4IIGaz7LPBctjpFqty9dpl5hsazpVArVssA0eGYCnuQSBPUN4hiU9mHVtpnQA/exec';
@@ -162,22 +472,37 @@ function refreshForm() {
   if (!jurnal) $('berdua').checked = false;
   const dua = jurnal && $('berdua').checked;
 
+  document.querySelectorAll('.scheme-opt').forEach((el) => {
+    el.classList.toggle('active', el.querySelector('input').checked);
+  });
+
   $('m2-card').classList.toggle('hidden', !jurnal);
   $('m2-fields').classList.toggle('hidden', !dua);
   $('files-card').classList.toggle('hidden', !skema);
   $('template-box').classList.toggle('hidden', !jurnal);
-  $('full-box').classList.toggle('hidden', !pra);
-  $('lembar-m2-box').classList.toggle('hidden', !dua);
-  $('loa-box').classList.toggle('hidden', !jurnal);
+  $('box-lembar').classList.toggle('hidden', !skema);
+  $('box-full').classList.toggle('hidden', !pra);
+  $('box-lembar-m2').classList.toggle('hidden', !dua);
+  $('box-loa').classList.toggle('hidden', !jurnal);
 
   $('lembar-label').textContent = jurnal
-    ? 'Lembar pengesahan Mahasiswa 1 (PDF)'
-    : 'Berkas 1: cover, lembar pengesahan, lembar orisinilitas, dan abstrak (PDF)';
+    ? 'Lembar pengesahan Mahasiswa 1'
+    : 'Berkas 1: cover, lembar pengesahan, lembar orisinilitas, dan abstrak';
   $('desc').textContent = DESKRIPSI[skema] || '';
 
   if (!jurnal) $('loa').value = '';
   if (!dua) $('lembar-m2').value = '';
   if (!pra) $('full').value = '';
+  syncFiles();
+}
+
+function syncFiles() {
+  ['lembar', 'full', 'lembar-m2', 'loa'].forEach((id) => {
+    const input = $(id);
+    const f = input.files[0];
+    $(id + '-name').textContent = f ? f.name : 'Belum ada berkas dipilih';
+    input.closest('.file-box').classList.toggle('has-file', !!f);
+  });
   updateSize();
 }
 
@@ -241,14 +566,18 @@ function validate(d) {
 }
 
 function updateSize() {
-  const mb = totalSize(collect()) / 1024 / 1024;
-  $('size-info').textContent = 'Total ukuran berkas: ' + mb.toFixed(1) + ' MB dari 100 MB';
+  const bytes = totalSize(collect());
+  const mb = bytes / 1024 / 1024;
+  $('size-info').textContent = 'Total ' + mb.toFixed(1) + ' MB dari 100 MB';
+  const fill = $('size-fill');
+  fill.style.width = Math.min(100, mb).toFixed(1) + '%';
+  fill.classList.toggle('over', bytes > MAX_TOTAL);
 }
 
 function showMessage(text) {
   const box = $('message');
   box.textContent = text || '';
-  box.className = text ? 'msg error' : '';
+  box.className = text ? 'alert error' : '';
 }
 
 async function postJson(payload) {
@@ -283,7 +612,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Mengunggah satu berkas per potongan lewat Apps Script, sampai Drive mengembalikan ID file
+// Mengunggah satu berkas per potongan lewat Apps Script, sampai Drive mengonfirmasi file
 async function uploadViaServer(submissionId, key, file, onProgress) {
   let offset = 0;
   let gagal = 0;
@@ -316,11 +645,12 @@ async function uploadViaServer(submissionId, key, file, onProgress) {
 
 function showSuccess(d) {
   form.classList.add('hidden');
+  $('message').textContent = '';
   const tujuan = [d.email];
   if (d.pasangan) tujuan.push(d.pasangan.email);
   $('success-email').textContent = tujuan.join(' dan ');
   $('success').classList.remove('hidden');
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 form.addEventListener('submit', async (ev) => {
@@ -368,14 +698,15 @@ form.addEventListener('submit', async (ev) => {
   } catch (error) {
     showMessage(error.message);
     submitBtn.disabled = false;
-    submitBtn.textContent = 'Kirim';
+    submitBtn.textContent = 'Kirim berkas';
     $('progress-wrap').classList.add('hidden');
   }
 });
 
 document.querySelectorAll('input[name="skema"]').forEach((el) => el.addEventListener('change', refreshForm));
 $('berdua').addEventListener('change', refreshForm);
-['lembar', 'full', 'lembar-m2', 'loa'].forEach((id) => $(id).addEventListener('change', updateSize));
+['lembar', 'full', 'lembar-m2', 'loa'].forEach((id) => $(id).addEventListener('change', syncFiles));
+$('year').textContent = new Date().getFullYear();
 refreshForm();
 </script>
 </body>
