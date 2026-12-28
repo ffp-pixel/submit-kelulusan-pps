@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Submit Kelulusan PPS</title>
 <style>
-  :root { --primary: #1f4e79; --bg: #f4f6f9; --border: #cfd7e3; --danger: #b00020; --ok: #1e7e34; }
+  :root { --primary: #1f4e79; --bg: #f4f6f9; --border: #cfd7e3; --danger: #b00020; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #222; line-height: 1.5; }
   header { background: var(--primary); color: #fff; padding: 20px; }
@@ -22,13 +22,14 @@
   .checkbox { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
   .hint { font-size: .85rem; color: #555; margin: 6px 0 0; }
   .notice { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 8px; padding: 12px; font-size: .92rem; margin-bottom: 16px; }
+  .template { background: #eef4fb; border: 1px solid #bcd0e8; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   .msg { border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
   .msg.error { color: var(--danger); background: #fdecee; }
   .progress { height: 10px; background: #e3e8ef; border-radius: 5px; overflow: hidden; margin-top: 12px; }
   .progress > div { height: 100%; width: 0; background: var(--primary); transition: width .2s; }
   button { width: 100%; background: var(--primary); color: #fff; border: 0; border-radius: 6px; padding: 12px; font-size: 1rem; cursor: pointer; }
   button:disabled { background: #8a9bb0; cursor: not-allowed; }
-  a { color: var(--primary); }
+  a { color: var(--primary); font-weight: 600; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -53,14 +54,10 @@
         <label><input type="radio" name="skema" value="Kompre"> Kompre</label>
         <label><input type="radio" name="skema" value="Jurnal"> Jurnal</label>
       </div>
-      <div id="template-box" class="hidden" style="margin-top:12px">
-        <p class="hint">Untuk Skema Jurnal, unduh template lembar pengesahan, isi, lalu unggah dalam bentuk PDF.</p>
-        <p><a href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">Unduh template lembar pengesahan (Word)</a></p>
-      </div>
     </div>
 
     <div class="card">
-      <h2>2. Data mahasiswa</h2>
+      <h2>2. Data Mahasiswa 1</h2>
       <label for="nim">NIM</label>
       <input type="text" id="nim" autocomplete="off">
       <label for="nama">Nama lengkap</label>
@@ -70,33 +67,42 @@
       <p class="hint">Notifikasi akan dikirim ke email ini.</p>
     </div>
 
-    <div class="card hidden" id="pasangan-card">
-      <h2>3. Sidang Jurnal berdua</h2>
+    <div class="card hidden" id="m2-card">
+      <h2>3. Mahasiswa 2 (Jurnal berdua)</h2>
       <label class="checkbox"><input type="checkbox" id="berdua"> Sidang Jurnal ini dilakukan berdua</label>
-      <div id="pasangan-fields" class="hidden">
-        <label for="p-nim">NIM pasangan</label>
-        <input type="text" id="p-nim" autocomplete="off">
-        <label for="p-nama">Nama pasangan</label>
-        <input type="text" id="p-nama">
-        <label for="p-email">Email pasangan</label>
-        <input type="email" id="p-email">
+      <div id="m2-fields" class="hidden">
+        <label for="m2-nim">NIM Mahasiswa 2</label>
+        <input type="text" id="m2-nim" autocomplete="off">
+        <label for="m2-nama">Nama lengkap Mahasiswa 2</label>
+        <input type="text" id="m2-nama">
+        <label for="m2-email">Email aktif Mahasiswa 2</label>
+        <input type="email" id="m2-email">
         <p class="hint">Cukup satu orang yang mengisi form ini. Kedua mahasiswa akan menerima notifikasi.</p>
       </div>
     </div>
 
     <div class="card">
       <h2>4. Unggah berkas</h2>
-      <label for="lembar">Lembar pengesahan Anda (PDF)</label>
-      <input type="file" id="lembar" accept="application/pdf,.pdf">
-      <div id="lembar-p-box" class="hidden">
-        <label for="lembar-p">Lembar pengesahan pasangan (PDF)</label>
-        <input type="file" id="lembar-p" accept="application/pdf,.pdf">
+
+      <div id="template-box" class="template hidden">
+        <p class="hint" style="margin-top:0">Untuk Skema Jurnal, unduh template lembar pengesahan, isi, lalu unggah dalam bentuk PDF.</p>
+        <p style="margin:6px 0 0"><a href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">Unduh template lembar pengesahan (Word)</a></p>
       </div>
+
+      <label for="lembar">Lembar pengesahan Mahasiswa 1 (PDF)</label>
+      <input type="file" id="lembar" accept="application/pdf,.pdf">
+
+      <div id="lembar-m2-box" class="hidden">
+        <label for="lembar-m2">Lembar pengesahan Mahasiswa 2 (PDF)</label>
+        <input type="file" id="lembar-m2" accept="application/pdf,.pdf">
+      </div>
+
       <div id="loa-box" class="hidden">
         <label for="loa">LOA (PDF)</label>
         <input type="file" id="loa" accept="application/pdf,.pdf">
         <p class="hint">Cukup unggah satu LOA, meskipun sidang dilakukan berdua.</p>
       </div>
+
       <p class="hint" id="size-info"></p>
     </div>
 
@@ -106,7 +112,7 @@
 
   <div id="success" class="card hidden">
     <h2>Berkas berhasil dikirim</h2>
-    <p>Berkas Anda sudah diterima dan akan ditindaklanjuti oleh admin.</p>
+    <p>Berkas sudah diterima dan akan ditindaklanjuti oleh admin.</p>
     <p>Notifikasi dikirim ke: <strong id="success-email"></strong></p>
     <p class="hint">Berkas yang sudah dikirim tidak dapat diganti.</p>
   </div>
@@ -132,40 +138,40 @@ function isEmail(s) {
 function refreshForm() {
   const jurnal = currentSkema() === 'Jurnal';
   if (!jurnal) $('berdua').checked = false;
-  const berdua = jurnal && $('berdua').checked;
+  const dua = jurnal && $('berdua').checked;
 
-  $('template-box').classList.toggle('hidden', !jurnal);
-  $('pasangan-card').classList.toggle('hidden', !jurnal);
-  $('pasangan-fields').classList.toggle('hidden', !berdua);
-  $('lembar-p-box').classList.toggle('hidden', !berdua);
+  $('m2-card').classList.toggle('hidden', !jurnal);
+  $('m2-fields').classList.toggle('hidden', !dua);
+  $('lembar-m2-box').classList.toggle('hidden', !dua);
   $('loa-box').classList.toggle('hidden', !jurnal);
+  $('template-box').classList.toggle('hidden', !jurnal);
   updateSize();
 }
 
 function collect() {
   const skema = currentSkema();
-  const berdua = skema === 'Jurnal' && $('berdua').checked;
+  const dua = skema === 'Jurnal' && $('berdua').checked;
   return {
     skema: skema,
     nim: $('nim').value.trim(),
     nama: $('nama').value.trim(),
     email: $('email').value.trim(),
-    pasangan: berdua ? {
-      nim: $('p-nim').value.trim(),
-      nama: $('p-nama').value.trim(),
-      email: $('p-email').value.trim(),
+    pasangan: dua ? {
+      nim: $('m2-nim').value.trim(),
+      nama: $('m2-nama').value.trim(),
+      email: $('m2-email').value.trim(),
     } : null,
     files: {
       lembar: $('lembar').files[0] || null,
-      lembarPasangan: berdua ? ($('lembar-p').files[0] || null) : null,
+      lembarPasangan: dua ? ($('lembar-m2').files[0] || null) : null,
       loa: skema === 'Jurnal' ? ($('loa').files[0] || null) : null,
     },
   };
 }
 
 function requiredFiles(d) {
-  const list = [['lembar', 'Lembar pengesahan Anda']];
-  if (d.pasangan) list.push(['lembarPasangan', 'Lembar pengesahan pasangan']);
+  const list = [['lembar', 'Lembar pengesahan Mahasiswa 1']];
+  if (d.pasangan) list.push(['lembarPasangan', 'Lembar pengesahan Mahasiswa 2']);
   if (d.skema === 'Jurnal') list.push(['loa', 'LOA']);
   return list;
 }
@@ -176,14 +182,14 @@ function totalSize(d) {
 
 function validate(d) {
   if (!d.skema) return 'Pilih skema sidang terlebih dahulu.';
-  if (!/^[0-9A-Za-z.\-]{4,20}$/.test(d.nim)) return 'NIM tidak valid (4–20 karakter huruf atau angka).';
-  if (!d.nama) return 'Nama lengkap wajib diisi.';
-  if (!isEmail(d.email)) return 'Email tidak valid.';
+  if (!/^[0-9A-Za-z.\-]{4,20}$/.test(d.nim)) return 'NIM Mahasiswa 1 tidak valid (4–20 karakter huruf atau angka).';
+  if (!d.nama) return 'Nama lengkap Mahasiswa 1 wajib diisi.';
+  if (!isEmail(d.email)) return 'Email Mahasiswa 1 tidak valid.';
   if (d.pasangan) {
     if (!d.pasangan.nim || !d.pasangan.nama || !isEmail(d.pasangan.email)) {
-      return 'Lengkapi NIM, nama, dan email pasangan.';
+      return 'Lengkapi NIM, nama, dan email Mahasiswa 2.';
     }
-    if (d.pasangan.nim === d.nim) return 'NIM pasangan tidak boleh sama dengan NIM Anda.';
+    if (d.pasangan.nim === d.nim) return 'NIM Mahasiswa 2 tidak boleh sama dengan NIM Mahasiswa 1.';
   }
   for (const [key, label] of requiredFiles(d)) {
     const f = d.files[key];
@@ -307,7 +313,7 @@ form.addEventListener('submit', async (ev) => {
 
 document.querySelectorAll('input[name="skema"]').forEach((el) => el.addEventListener('change', refreshForm));
 $('berdua').addEventListener('change', refreshForm);
-['lembar', 'lembar-p', 'loa'].forEach((id) => $(id).addEventListener('change', updateSize));
+['lembar', 'lembar-m2', 'loa'].forEach((id) => $(id).addEventListener('change', updateSize));
 refreshForm();
 </script>
 </body>
