@@ -239,16 +239,10 @@
 
 <section class="hero">
   <div class="inner">
-    <span class="eyebrow">Sidang Akhir · PPS</span>
     <h1>Submit Berkas Kelulusan</h1>
     <p>Kirim lembar pengesahan dan berkas kelulusan untuk skema Skripsi, Kompre, atau Jurnal. Setiap pengajuan langsung tercatat, dan notifikasi dikirim ke email mahasiswa.</p>
-    <div class="hero-tags">
-      <span>Skripsi</span>
-      <span>Kompre</span>
-      <span>Jurnal</span>
-      <span>Maks. 100 MB</span>
-    </div>
   </div>
+</section>
 </section>
 
 <div class="container">
@@ -706,7 +700,7 @@ form.addEventListener('submit', async (ev) => {
 document.querySelectorAll('input[name="skema"]').forEach((el) => el.addEventListener('change', refreshForm));
 $('berdua').addEventListener('change', refreshForm);
 ['lembar', 'full', 'lembar-m2', 'loa'].forEach((id) => $(id).addEventListener('change', syncFiles));
-$('year').textContent = new Date().getFullYear();
+$('year').textContent = new Intl.DateTimeFormat('id-ID', { year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
 refreshForm();
 </script>
 </body>
