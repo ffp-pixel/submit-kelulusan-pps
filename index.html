@@ -1,11 +1,314 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <title>Submit Kelulusan PPS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Kelulusan PPS</title>
+<style>
+  :root { --primary: #1f4e79; --bg: #f4f6f9; --border: #cfd7e3; --danger: #b00020; --ok: #1e7e34; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #222; line-height: 1.5; }
+  header { background: var(--primary); color: #fff; padding: 20px; }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: 4px 0 0; font-size: .95rem; opacity: .9; }
+  main { max-width: 680px; margin: 24px auto; padding: 0 16px 48px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 12px; color: var(--primary); }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], input[type=email] { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
+  input[type=file] { width: 100%; padding: 6px 0; }
+  .radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .radio-group label { font-weight: 500; border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; margin: 0; cursor: pointer; }
+  .checkbox { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
+  .hint { font-size: .85rem; color: #555; margin: 6px 0 0; }
+  .notice { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 8px; padding: 12px; font-size: .92rem; margin-bottom: 16px; }
+  .msg { border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+  .msg.error { color: var(--danger); background: #fdecee; }
+  .progress { height: 10px; background: #e3e8ef; border-radius: 5px; overflow: hidden; margin-top: 12px; }
+  .progress > div { height: 100%; width: 0; background: var(--primary); transition: width .2s; }
+  button { width: 100%; background: var(--primary); color: #fff; border: 0; border-radius: 6px; padding: 12px; font-size: 1rem; cursor: pointer; }
+  button:disabled { background: #8a9bb0; cursor: not-allowed; }
+  a { color: var(--primary); }
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
+<header>
   <h1>Submit Kelulusan PPS</h1>
-  <p>Halaman ini sedang disiapkan.</p>
+  <p>Program Studi Psikologi (PPS) · Fakultas Falsafah dan Peradaban · Universitas Paramadina</p>
+</header>
+
+<main>
+  <div class="notice">
+    Unggah berkas dalam format PDF, dengan total maksimal 100 MB. Berkas yang sudah dikirim <strong>tidak dapat diganti</strong>, jadi periksa kembali sebelum mengirim.
+  </div>
+
+  <div id="message"></div>
+
+  <form id="form" novalidate>
+    <div class="card">
+      <h2>1. Pilih skema sidang</h2>
+      <div class="radio-group">
+        <label><input type="radio" name="skema" value="Skripsi"> Skripsi</label>
+        <label><input type="radio" name="skema" value="Kompre"> Kompre</label>
+        <label><input type="radio" name="skema" value="Jurnal"> Jurnal</label>
+      </div>
+      <div id="template-box" class="hidden" style="margin-top:12px">
+        <p class="hint">Untuk Skema Jurnal, unduh template lembar pengesahan, isi, lalu unggah dalam bentuk PDF.</p>
+        <p><a href="https://drive.google.com/file/d/12SGqwmWt3vn2c6v2P__m8EO9GPAlH79F/view" target="_blank" rel="noopener">Unduh template lembar pengesahan (Word)</a></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Data mahasiswa</h2>
+      <label for="nim">NIM</label>
+      <input type="text" id="nim" autocomplete="off">
+      <label for="nama">Nama lengkap</label>
+      <input type="text" id="nama" autocomplete="name">
+      <label for="email">Email aktif</label>
+      <input type="email" id="email" autocomplete="email">
+      <p class="hint">Notifikasi akan dikirim ke email ini.</p>
+    </div>
+
+    <div class="card hidden" id="pasangan-card">
+      <h2>3. Sidang Jurnal berdua</h2>
+      <label class="checkbox"><input type="checkbox" id="berdua"> Sidang Jurnal ini dilakukan berdua</label>
+      <div id="pasangan-fields" class="hidden">
+        <label for="p-nim">NIM pasangan</label>
+        <input type="text" id="p-nim" autocomplete="off">
+        <label for="p-nama">Nama pasangan</label>
+        <input type="text" id="p-nama">
+        <label for="p-email">Email pasangan</label>
+        <input type="email" id="p-email">
+        <p class="hint">Cukup satu orang yang mengisi form ini. Kedua mahasiswa akan menerima notifikasi.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Unggah berkas</h2>
+      <label for="lembar">Lembar pengesahan Anda (PDF)</label>
+      <input type="file" id="lembar" accept="application/pdf,.pdf">
+      <div id="lembar-p-box" class="hidden">
+        <label for="lembar-p">Lembar pengesahan pasangan (PDF)</label>
+        <input type="file" id="lembar-p" accept="application/pdf,.pdf">
+      </div>
+      <div id="loa-box" class="hidden">
+        <label for="loa">LOA (PDF)</label>
+        <input type="file" id="loa" accept="application/pdf,.pdf">
+        <p class="hint">Cukup unggah satu LOA, meskipun sidang dilakukan berdua.</p>
+      </div>
+      <p class="hint" id="size-info"></p>
+    </div>
+
+    <button type="submit" id="submit-btn">Kirim</button>
+    <div class="progress hidden" id="progress-wrap"><div id="progress-bar"></div></div>
+  </form>
+
+  <div id="success" class="card hidden">
+    <h2>Berkas berhasil dikirim</h2>
+    <p>Berkas Anda sudah diterima dan akan ditindaklanjuti oleh admin.</p>
+    <p>Notifikasi dikirim ke: <strong id="success-email"></strong></p>
+    <p class="hint">Berkas yang sudah dikirim tidak dapat diganti.</p>
+  </div>
+</main>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbx1JZ6vl4IIGaz7LPBctjpFqty9dpl5hsazpVArVssA0eGYCnuQSBPUN4hiU9mHVtpnQA/exec';
+const MAX_TOTAL = 100 * 1024 * 1024;
+
+const $ = (id) => document.getElementById(id);
+const form = $('form');
+const submitBtn = $('submit-btn');
+
+function currentSkema() {
+  const r = document.querySelector('input[name="skema"]:checked');
+  return r ? r.value : '';
+}
+
+function isEmail(s) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}
+
+function refreshForm() {
+  const jurnal = currentSkema() === 'Jurnal';
+  if (!jurnal) $('berdua').checked = false;
+  const berdua = jurnal && $('berdua').checked;
+
+  $('template-box').classList.toggle('hidden', !jurnal);
+  $('pasangan-card').classList.toggle('hidden', !jurnal);
+  $('pasangan-fields').classList.toggle('hidden', !berdua);
+  $('lembar-p-box').classList.toggle('hidden', !berdua);
+  $('loa-box').classList.toggle('hidden', !jurnal);
+  updateSize();
+}
+
+function collect() {
+  const skema = currentSkema();
+  const berdua = skema === 'Jurnal' && $('berdua').checked;
+  return {
+    skema: skema,
+    nim: $('nim').value.trim(),
+    nama: $('nama').value.trim(),
+    email: $('email').value.trim(),
+    pasangan: berdua ? {
+      nim: $('p-nim').value.trim(),
+      nama: $('p-nama').value.trim(),
+      email: $('p-email').value.trim(),
+    } : null,
+    files: {
+      lembar: $('lembar').files[0] || null,
+      lembarPasangan: berdua ? ($('lembar-p').files[0] || null) : null,
+      loa: skema === 'Jurnal' ? ($('loa').files[0] || null) : null,
+    },
+  };
+}
+
+function requiredFiles(d) {
+  const list = [['lembar', 'Lembar pengesahan Anda']];
+  if (d.pasangan) list.push(['lembarPasangan', 'Lembar pengesahan pasangan']);
+  if (d.skema === 'Jurnal') list.push(['loa', 'LOA']);
+  return list;
+}
+
+function totalSize(d) {
+  return Object.values(d.files).filter(Boolean).reduce((s, f) => s + f.size, 0);
+}
+
+function validate(d) {
+  if (!d.skema) return 'Pilih skema sidang terlebih dahulu.';
+  if (!/^[0-9A-Za-z.\-]{4,20}$/.test(d.nim)) return 'NIM tidak valid (4–20 karakter huruf atau angka).';
+  if (!d.nama) return 'Nama lengkap wajib diisi.';
+  if (!isEmail(d.email)) return 'Email tidak valid.';
+  if (d.pasangan) {
+    if (!d.pasangan.nim || !d.pasangan.nama || !isEmail(d.pasangan.email)) {
+      return 'Lengkapi NIM, nama, dan email pasangan.';
+    }
+    if (d.pasangan.nim === d.nim) return 'NIM pasangan tidak boleh sama dengan NIM Anda.';
+  }
+  for (const [key, label] of requiredFiles(d)) {
+    const f = d.files[key];
+    if (!f) return label + ' belum dipilih.';
+    if (!/\.pdf$/i.test(f.name)) return label + ' harus berformat PDF.';
+  }
+  if (totalSize(d) > MAX_TOTAL) return 'Total ukuran berkas melebihi 100 MB.';
+  return null;
+}
+
+function updateSize() {
+  const mb = totalSize(collect()) / 1024 / 1024;
+  $('size-info').textContent = 'Total ukuran berkas: ' + mb.toFixed(1) + ' MB dari 100 MB';
+}
+
+function showMessage(text) {
+  const box = $('message');
+  box.textContent = text || '';
+  box.className = text ? 'msg error' : '';
+}
+
+async function postJson(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  });
+  try {
+    return await res.json();
+  } catch (err) {
+    throw new Error('Server tidak merespons dengan benar. Coba lagi beberapa saat.');
+  }
+}
+
+function uploadFile(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url);
+    xhr.setRequestHeader('Content-Type', 'application/pdf');
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText));
+        } catch (err) {
+          reject(new Error('Respons unggahan tidak dikenali.'));
+        }
+      } else {
+        reject(new Error('Unggahan gagal (kode ' + xhr.status + '). Coba lagi.'));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Koneksi gagal saat mengunggah berkas. Periksa jaringan lalu coba lagi.'));
+    xhr.send(file);
+  });
+}
+
+function meta(f) {
+  return { name: f.name, size: f.size };
+}
+
+function showSuccess(d) {
+  form.classList.add('hidden');
+  const tujuan = [d.email];
+  if (d.pasangan) tujuan.push(d.pasangan.email);
+  $('success-email').textContent = tujuan.join(' dan ');
+  $('success').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+form.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  showMessage('');
+  const d = collect();
+  const err = validate(d);
+  if (err) return showMessage(err);
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Mengirim...';
+  $('progress-wrap').classList.remove('hidden');
+  $('progress-bar').style.width = '0%';
+
+  try {
+    const init = await postJson({
+      action: 'init',
+      skema: d.skema,
+      nim: d.nim,
+      nama: d.nama,
+      email: d.email,
+      pasangan: d.pasangan,
+      lembar: meta(d.files.lembar),
+      lembarPasangan: d.files.lembarPasangan ? meta(d.files.lembarPasangan) : null,
+      loa: d.files.loa ? meta(d.files.loa) : null,
+    });
+    if (!init.ok) throw new Error(init.error);
+
+    const total = totalSize(d);
+    let sudah = 0;
+    const fileIds = {};
+    for (const key of Object.keys(init.sessions)) {
+      const file = d.files[key];
+      const hasil = await uploadFile(init.sessions[key], file, (p) => {
+        $('progress-bar').style.width = Math.round(((sudah + p * file.size) / total) * 100) + '%';
+      });
+      fileIds[key] = hasil.id;
+      sudah += file.size;
+    }
+
+    const fin = await postJson({ action: 'finish', submissionId: init.submissionId, fileIds: fileIds });
+    if (!fin.ok) throw new Error(fin.error);
+
+    showSuccess(d);
+  } catch (error) {
+    showMessage(error.message);
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Kirim';
+    $('progress-wrap').classList.add('hidden');
+  }
+});
+
+document.querySelectorAll('input[name="skema"]').forEach((el) => el.addEventListener('change', refreshForm));
+$('berdua').addEventListener('change', refreshForm);
+['lembar', 'lembar-p', 'loa'].forEach((id) => $(id).addEventListener('change', updateSize));
+refreshForm();
+</script>
 </body>
 </html>
